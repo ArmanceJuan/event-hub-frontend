@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { validatePassword } from "../../userpassword/components/PasswordValidator";
+import { useAuth } from "../../store/AuthContext";
 import { PasswordField } from "../../userpassword/components/PasswordField";
+import { validatePassword } from "../../userpassword/components/PasswordValidator";
 
 interface FormData {
   firstName: string;
@@ -16,7 +17,6 @@ interface FormErrors {
   email?: string;
   password?: string;
   confirmPassword?: string;
-  general?: string;
 }
 
 export const RegisterForm: React.FC = () => {
@@ -32,11 +32,17 @@ export const RegisterForm: React.FC = () => {
     firstName: false,
     lastName: false,
     email: false,
+    password: false,
     confirmPassword: false,
   });
 
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const auth = useAuth?.() || {
+    register: (user: any) => console.log("Registered (test mode):", user),
+  };
+  const { register } = auth;
 
   const handleChange = (field: keyof FormData) => (value: string) => {
     setFormData({ ...formData, [field]: value });
@@ -81,8 +87,14 @@ export const RegisterForm: React.FC = () => {
     setSubmitAttempted(true);
 
     if (isValid) {
+      register({
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+
       setSuccessMessage("Inscription réussie ! Bienvenue sur EventHub !");
-      console.log("Utilisateur inscrit :", formData);
     }
   };
 
@@ -177,8 +189,13 @@ export const RegisterForm: React.FC = () => {
         label="Mot de passe"
         value={formData.password}
         onChange={handleChange("password")}
-        onBlur={handleBlur("password" as keyof typeof touched)}
+        onBlur={handleBlur("password")}
       />
+      {touched.password && errors.password && (
+        <p style={{ color: "red", fontSize: "0.9em", marginTop: "4px" }}>
+          {errors.password}
+        </p>
+      )}
 
       <div style={{ marginBottom: "16px" }}>
         <label htmlFor="confirmPassword">Confirmer le mot de passe</label>

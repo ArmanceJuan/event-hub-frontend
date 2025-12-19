@@ -1,18 +1,19 @@
-import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Provider } from "react-redux";
-import { createTestStore } from "../../testing/test-environements";
 import { RegisterForm } from "../components/RegisterForm";
+import { AuthProvider } from "../../store/AuthContext";
 
 describe("RegisterForm", () => {
-  const renderWithProvider = (ui: React.ReactElement) => {
-    const store = createTestStore();
-    return render(<Provider store={store}>{ui}</Provider>);
+  const renderRegisterForm = () => {
+    render(
+      <AuthProvider>
+        <RegisterForm />
+      </AuthProvider>
+    );
   };
 
   it("affiche tous les champs et le bouton désactivé au départ", () => {
-    renderWithProvider(<RegisterForm />);
+    renderRegisterForm();
 
     expect(screen.getByLabelText(/^prénom$/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/^nom$/i)).toBeInTheDocument();
@@ -27,7 +28,7 @@ describe("RegisterForm", () => {
   });
 
   it("active le bouton seulement quand tous les champs sont valides", async () => {
-    renderWithProvider(<RegisterForm />);
+    renderRegisterForm();
     const submitButton = screen.getByRole("button", { name: /^s'inscrire$/i });
 
     await userEvent.type(screen.getByLabelText(/^prénom$/i), "Marie");
@@ -52,7 +53,7 @@ describe("RegisterForm", () => {
   });
 
   it("affiche un message de succès après soumission valide et stocke dans le store", async () => {
-    renderWithProvider(<RegisterForm />);
+    renderRegisterForm();
 
     await userEvent.type(screen.getByLabelText(/^prénom$/i), "Jean");
     await userEvent.type(screen.getByLabelText(/^nom$/i), "Martin");
@@ -80,7 +81,7 @@ describe("RegisterForm", () => {
   });
 
   it("n'affiche pas de message de succès si les mots de passe ne correspondent pas", async () => {
-    renderWithProvider(<RegisterForm />);
+    renderRegisterForm();
 
     await userEvent.type(screen.getByLabelText(/^prénom$/i), "Paul");
     await userEvent.type(screen.getByLabelText(/^nom$/i), "Durand");
